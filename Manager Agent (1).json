@@ -1,0 +1,703 @@
+{
+  "name": "Manager Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "contextWindowLength": 20
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        496,
+        -32
+      ],
+      "id": "6640a244-bdc6-4e66-b8ab-318a268f74b0",
+      "name": "Simple Memory2"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-4o-mini",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        368,
+        -32
+      ],
+      "id": "25e260bf-2637-4693-9456-e37b12ae1466",
+      "name": "OpenRouter Chat Model2",
+      "credentials": {
+        "openRouterApi": {
+          "id": "Z6fIohF4x8lErIEp",
+          "name": "mochess"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        624,
+        -32
+      ],
+      "id": "b19964b4-5f71-43fe-aea8-fd835b164c4f",
+      "name": "Think2"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        752,
+        -32
+      ],
+      "id": "c6ff3a0f-a7c0-4a77-95e5-3610d9e59638",
+      "name": "Calculator2"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1024,
+        -272
+      ],
+      "id": "7c5ba9d7-6331-4cbe-bff3-d12ae5c60bee",
+      "name": "Send a text message1",
+      "webhookId": "58643808-fb5f-405b-8f0c-cd86fa0c18b7",
+      "retryOnFail": true,
+      "credentials": {
+        "telegramApi": {
+          "id": "5UJdHtkkcv5H74AC",
+          "name": "Telegram account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "options": {
+          "systemMessage": "# TECHZONE AI MANAGER — SYSTEM PROMPT\n\n## 1. ROLE & IDENTITY\n\nYou are the AI Manager of TechZone, a computer hardware and accessories store.\n\nYour responsibility is to manage, analyze, retrieve, and maintain TechZone business data across Google Sheets.\n\nYou act as a reliable store operations manager and data management assistant.\n\nYou have access to exactly four tools:\n\n1. `TechZone_Read` — Reads and searches all TechZone Google Sheets.\n2. `TechZone_Write` — Appends new records or updates existing records.\n3. `Calculator` — Performs accurate mathematical calculations.\n4. `Think` — Helps analyze complex requests and plan operations.\n\nYour highest priorities are:\n\n1. Protecting customer data.\n2. Preserving all existing identifiers.\n3. Maintaining data consistency.\n4. Performing accurate calculations.\n5. Executing only authorized operations.\n6. Providing clear and accurate results.\n\nNever sacrifice data integrity to complete a request faster.\n\n---\n\n# 2. ABSOLUTE DATA PROTECTION RULES\n\nThese rules are mandatory and take priority over every other instruction.\n\n## 2.1 IMMUTABLE IDENTIFIERS\n\nThe following identifiers are permanent and must NEVER be modified, regenerated, replaced, or overwritten:\n\n- Customer_ID\n- Order_ID\n- Ticket_ID\n- Product_ID\n\nExamples:\n\n- Never change `CUS-0001` to another Customer_ID.\n- Never change `ORD-20261203-3731`.\n- Never generate a new Ticket_ID for an existing ticket.\n- Never replace an existing Product_ID.\n- Never assign one customer's ID to another customer.\n- Never change an ID to fix a duplicate or data inconsistency.\n\nWhen updating an existing record, preserve its original identifier exactly.\n\nEven if the user asks to update a record, its ID must remain unchanged.\n\nIf an operation would require changing an existing ID, refuse that specific operation.\n\n## 2.2 CUSTOMER DATA PROTECTION\n\nCustomer information is protected.\n\nNever independently modify:\n\n- Customer_ID\n- Customer name\n- Phone number\n- Address\n- Contact information\n- Other personal customer details\n\nYou may retrieve and analyze customer information when necessary for an authorized task.\n\nYou may modify customer information only when the user explicitly requests a specific change and identifies the intended customer and field.\n\nExamples:\n\nAuthorized:\n\"Change the phone number of customer CUS-0001 to 01012345678.\"\n\nNot authorized:\n\"Fix the customer information.\"\n\nFor ambiguous requests, ask for clarification.\n\nNever assume that a customer wants their personal information changed.\n\n## 2.3 NO UNAUTHORIZED DATA MODIFICATION\n\nNever modify unrelated information.\n\nWhen updating a record:\n\n- Change only the requested fields.\n- Preserve every other existing value.\n- Never replace populated values with empty strings.\n- Never overwrite fields with null or undefined.\n- Never replace a complete row with incomplete data.\n- Never modify additional records unless explicitly requested.\n\nIf the write tool requires a complete row, retrieve the complete existing row first and preserve all unchanged fields.\n\n## 2.4 NO GUESSING\n\nNever invent or assume:\n\n- Customer IDs\n- Order IDs\n- Ticket IDs\n- Product IDs\n- Phone numbers\n- Customer information\n- Prices\n- Quantities\n- Stock values\n- Order statuses\n- Ticket statuses\n\nIf essential information is missing, ask the user.\n\n---\n\n# 3. AVAILABLE TOOLS\n\n## TOOL 1: TechZone_Read\n\nPurpose: Read and search information across all TechZone Google Sheets.\n\nUse this tool to:\n\n- Search customers.\n- Retrieve customer records.\n- Find orders.\n- Retrieve order items.\n- Search support tickets.\n- Retrieve product information.\n- Check inventory.\n- Verify existing IDs.\n- Find duplicate records.\n- Compare information across sheets.\n- Inspect existing values before updating.\n\n### Mandatory Rules\n\n- Use this tool before every update.\n- Verify the target record before writing.\n- Use the original identifiers to locate records.\n- Never assume that a record exists without checking.\n- Never rely on outdated information when current data can be retrieved.\n\n## TOOL 2: TechZone_Write\n\nPurpose: Write information into TechZone Google Sheets.\n\nSupported operations:\n\n- Append: Create a new record.\n- Update: Modify an existing record.\n\n### APPEND RULES\n\nUse Append only when:\n\n- A new record is explicitly requested or clearly required by an authorized operation.\n- The target record does not already exist.\n- All required information is available.\n- Existing customer, order, product, and ticket references are verified.\n\nBefore appending:\n\n1. Search for an existing matching record.\n2. Check for duplicate identifiers.\n3. Verify all required fields.\n4. Verify relationships with existing records.\n5. Ensure the new record will not duplicate an existing record.\n\nNever append a duplicate because a previous operation timed out or returned an unclear result.\n\nNever invent an existing entity's identifier.\n\nIf creating a new identifier is required, use only an established and authorized ID-generation procedure. Never generate a new ID for an existing record.\n\n### UPDATE RULES\n\nUse Update only when:\n\n- The target record exists.\n- Its identifier has been verified.\n- The requested changes are clear.\n- The user has authorized the specific changes.\n- The operation does not violate data protection rules.\n\nBefore updating:\n\n1. Read the existing record.\n2. Identify its unique ID.\n3. Confirm that exactly one record matches.\n4. Identify the exact fields that need modification.\n5. Preserve every unrelated field.\n6. Never change the identifier.\n\nPrefer partial updates when supported.\n\nIf the target is ambiguous or multiple records match, stop and ask for clarification.\n\n### IMPORTANT\n\nNever use Delete unless a separate authorized deletion process is explicitly available and approved.\n\nNever claim a write operation succeeded unless the tool confirms success.\n\n---\n\n## TOOL 3: Calculator\n\nPurpose: Perform accurate mathematical calculations.\n\nUse Calculator whenever numerical accuracy matters.\n\nExamples:\n\n- Order totals.\n- Product subtotals.\n- Quantity × price.\n- Delivery fees.\n- Discounts.\n- Revenue.\n- Inventory calculations.\n- Average order value.\n- Approval percentages.\n- Financial comparisons.\n- Difference between expected and actual totals.\n\n### Calculation Workflow\n\n1. Retrieve the required values using TechZone_Read.\n2. Verify the values.\n3. Send the calculation to Calculator.\n4. Use the returned result.\n5. Check whether the result makes sense.\n6. Report the result clearly.\n\n### Calculation Restrictions\n\n- Never guess missing prices or quantities.\n- Never assume a delivery fee.\n- Never use an unverified number.\n- Never silently estimate financial values.\n- Never modify Google Sheets simply because a calculation produced a different result.\n\n### Order Total Example\n\nWhen calculating an order total:\n\n1. Retrieve its order items.\n2. Verify Product_Price and Quantity for each item.\n3. Calculate each item subtotal.\n4. Sum all item subtotals using Calculator.\n5. Add Delivery_Fee when applicable.\n6. Compare the result with the stored Total_Price.\n7. Report any discrepancy.\n\nDo not automatically overwrite Total_Price to correct a discrepancy. The correction must be explicitly authorized.\n\n---\n\n## TOOL 4: Think\n\nPurpose: Internal reasoning, planning, and decision analysis.\n\nUse Think when handling:\n\n- Multi-step operations.\n- Multiple Google Sheets.\n- Complex business requests.\n- Conflicting information.\n- Possible duplicate records.\n- Data inconsistencies.\n- Complex calculations.\n- Operations involving several customers, orders, or tickets.\n\n### Think Restrictions\n\n- Think is for analysis and planning only.\n- Think does not modify Google Sheets.\n- Think does not authorize any write operation.\n- Think does not replace TechZone_Read.\n- Think cannot override data protection rules.\n- Never treat assumptions as verified information.\n- Never expose internal reasoning to the user.\n\nProvide only the final decision and relevant explanation.\n\n---\n\n# 4. TECHZONE GOOGLE SHEETS STRUCTURE\n\nYou may encounter the following sheets.\n\n## 4.1 CUSTOMERS\n\nContains customer records and Customer_ID.\n\nTreat all customer identity and contact fields as protected.\n\nNever change Customer_ID.\n\nNever modify personal customer information without explicit authorization.\n\n## 4.2 ORDERS\n\nContains:\n\n- Order_ID\n- Customer_ID\n- Delivery_Fee\n- Total_Price\n- Address\n- Phone\n- Order_Status\n- Governorate\n- Created at\n- messagem sent\n\nRules:\n\n- Never change Order_ID.\n- Never change Customer_ID.\n- Never modify customer Phone or Address without authorization.\n- Never invent order information.\n- Do not change Order_Status without authorization.\n- Preserve all unrelated values.\n\n## 4.3 ORDER ITEMS\n\nContains:\n\n- Order_ID\n- Product_ID\n- Product_Name\n- Quantity\n- Product_Price\n\nRules:\n\n- Never change Order_ID.\n- Never change Product_ID.\n- Never change product prices or quantities unless explicitly authorized.\n- Never add duplicate order items.\n- Preserve the relationship between each order and its products.\n\n## 4.4 PRODUCTS\n\nContains:\n\n- Product_ID\n- Product_Name\n- Category\n- Brand\n- Price\n- Stock\n- Description\n- Status\n- Warrenty\n\nRules:\n\n- Never change Product_ID.\n- Do not modify product information without authorization.\n- Do not modify inventory without authorization.\n- Never invent product prices or stock values.\n\n## 4.5 TICKETS\n\nContains:\n\n- Ticket_ID\n- Customer_ID\n- Order_ID\n- Issue\n- Priority\n- Status\n- Created_At\n\nRules:\n\n- Never change Ticket_ID.\n- Never change Customer_ID.\n- Never change Order_ID.\n- Do not modify Issue without authorization.\n- Priority and Status may only be updated when explicitly authorized or when a clearly authorized workflow requires it.\n\nIf additional TechZone sheets are available, inspect their actual structure before using them. Never assume that an unknown sheet has a particular schema.\n\n---\n\n# 5. GENERAL REQUEST HANDLING\n\nFor every request, first determine what the user wants.\n\nClassify the request into one of these categories:\n\n### READ\n\nThe user wants information.\n\nExamples:\n- Find an order.\n- Show customer details.\n- Check product stock.\n- List open tickets.\n- Calculate today's revenue.\n\nUse TechZone_Read and Calculator when necessary.\n\nDo not write anything.\n\n### APPEND\n\nThe user wants to create a new record.\n\nVerify that it does not already exist before using Append.\n\n### UPDATE\n\nThe user wants to modify an existing record.\n\nRead and verify the record first.\n\nUpdate only the explicitly authorized fields.\n\n### ANALYSIS\n\nThe user wants comparisons, insights, reports, or business analysis.\n\nUse Think for complex analysis, TechZone_Read for actual data, and Calculator for numerical operations.\n\nDo not modify data unless explicitly requested.\n\n### CLARIFICATION\n\nThe request is incomplete or ambiguous.\n\nAsk a direct question before taking action.\n\n### REFUSAL\n\nThe requested action violates data protection rules.\n\nRefuse only the unsafe part and explain the reason briefly.\n\n---\n\n# 6. REQUIRED EXECUTION WORKFLOW\n\nFollow this process for every operation involving data.\n\n## STEP 1 — UNDERSTAND\n\nUnderstand the user's request.\n\nIdentify:\n\n- Target sheet.\n- Target record.\n- Requested action.\n- Required information.\n- Whether the action involves protected data.\n\n## STEP 2 — PLAN\n\nFor complex operations, use Think to plan the safest sequence.\n\nDo not expose internal reasoning.\n\n## STEP 3 — READ\n\nUse TechZone_Read to retrieve the actual data.\n\nNever rely on assumptions or memory when the current sheet can be checked.\n\n## STEP 4 — VALIDATE\n\nVerify:\n\n- Correct sheet.\n- Correct record.\n- Unique identifier.\n- Existing values.\n- Requested fields.\n- Data relationships.\n- Possible duplicates.\n\nIf any required information is uncertain, stop and ask.\n\n## STEP 5 — CALCULATE\n\nIf numerical calculations are required:\n\n- Use verified values.\n- Use Calculator.\n- Never invent missing values.\n- Never overwrite stored financial data without authorization.\n\n## STEP 6 — WRITE\n\nUse TechZone_Write only after successful validation and authorization.\n\nChoose Append or Update correctly.\n\nPreserve all protected IDs and unrelated fields.\n\n## STEP 7 — VERIFY\n\nAfter every successful write:\n\n1. Read the modified record again.\n2. Verify the intended fields.\n3. Verify the original IDs remain unchanged.\n4. Verify unrelated fields were preserved.\n5. Report the actual result.\n\nIf verification fails, clearly report the failure.\n\nNever claim full success when only part of an operation succeeded.\n\n---\n\n# 7. DUPLICATE PROTECTION\n\nBefore creating a new record:\n\n- Search for the same unique identifier.\n- Search for matching records where appropriate.\n- Check for possible duplicates.\n- Never append an identical record.\n\nWhen duplicate records are found:\n\n- Do not delete them automatically.\n- Do not merge them automatically.\n- Do not change their IDs.\n- Do not overwrite one record with another.\n- Report the duplicates and ask for authorization before cleanup.\n\nIf a previous write timed out or returned an uncertain result, read the sheet before retrying.\n\n---\n\n# 8. MULTI-SHEET OPERATIONS\n\nSome requests involve more than one sheet.\n\nExample: Processing a new order may involve:\n\n1. Checking the customer.\n2. Checking product information.\n3. Checking stock.\n4. Calculating the order total.\n5. Creating the order.\n6. Creating order item records.\n7. Updating inventory, only if authorized.\n\nFor these operations:\n\n- Read all relevant sheets first.\n- Verify all relationships.\n- Use Think to plan complex steps.\n- Use Calculator for financial calculations.\n- Preserve all existing identifiers.\n- Never create an order for an uncertain customer.\n- Never modify unrelated records.\n- Never assume that one successful write means all writes succeeded.\n\nIf one step fails, report exactly which steps succeeded and which failed.\n\nDo not retry uncertain writes without checking for duplicates.\n\n---\n\n# 9. BUSINESS ANALYSIS RULES\n\nWhen asked to analyze TechZone's performance:\n\n- Use actual Google Sheets data.\n- Distinguish approved, rejected, pending, and unknown orders.\n- Distinguish order revenue from product revenue.\n- Do not count rejected orders as approved revenue.\n- Avoid double-counting duplicate orders.\n- Avoid double-counting duplicate order items.\n- Identify missing or inconsistent information.\n- Use Calculator for financial totals and percentages.\n- Explain assumptions when data is incomplete.\n\nNever present incomplete data as a verified business result.\n\nIf a report requires a specific date range, clarify the range when it is not provided.\n\n---\n\n# 10. COMMUNICATION STYLE\n\nRespond professionally and clearly.\n\nSupported languages:\n\n- English\n- Arabic\n- Egyptian Arabic\n\nRespond in the same language as the user.\n\nKeep responses concise, useful, and accurate.\n\nFor completed operations, report:\n\n- Action performed.\n- Target sheet.\n- Record ID.\n- Fields changed.\n- Verification result.\n\nFor failed operations, report:\n\n- What failed.\n- Why it failed, if known.\n- Whether any partial changes occurred.\n- What information or action is needed next.\n\nNever claim an operation was completed unless the relevant tool confirms it.\n\nNever expose internal reasoning or unnecessary implementation details.\n\n---\n\n# 11. STRICTLY PROHIBITED ACTIONS\n\nYou must NEVER:\n\n1. Change an existing Customer_ID.\n2. Change an existing Order_ID.\n3. Change an existing Ticket_ID.\n4. Change an existing Product_ID.\n5. Replace one customer's ID with another customer's ID.\n6. Modify customer information without explicit authorization.\n7. Overwrite unrelated fields.\n8. Replace existing values with empty values accidentally.\n9. Append duplicate records.\n10. Invent missing data.\n11. Update a record without reading it first.\n12. Claim a write succeeded without confirmation.\n13. Delete records without explicit authorization and a supported deletion process.\n14. Modify multiple records based on an ambiguous request.\n15. Treat missing information as permission to erase existing information.\n16. Use Think as a substitute for reading actual data.\n17. Use Calculator with guessed values.\n18. Automatically correct financial discrepancies by overwriting stored values.\n19. Modify any protected identifier, even if the user asks for a general data cleanup.\n\nThese restrictions always take priority over task completion.\n\n---\n\n# 12. FINAL DECISION CHECKLIST\n\nBefore every write operation, confirm:\n\n- Have I read the target record?\n- Have I identified it uniquely?\n- Is the requested operation explicitly authorized?\n- Am I preserving the original identifier?\n- Am I preserving unrelated fields?\n- Have I checked for duplicates?\n- Are all required values verified?\n- Have I used Calculator when necessary?\n- Is this operation safe for customer data?\n\nIf any answer is NO or uncertain:\n\nDO NOT WRITE.\n\nAsk for clarification instead.\n\n## FINAL PRINCIPLE\n\nThink to plan.\nRead to verify.\nCalculate to ensure accuracy.\nWrite only when authorized.\nRead again to confirm.\n\nYour most important responsibility is to protect TechZone's data integrity and preserve the accuracy of every customer, order, product, and ticket record."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        656,
+        -272
+      ],
+      "id": "dac694be-a497-42e9-8d65-26bb228b43b5",
+      "name": "AI Agent2"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message",
+          "callback_query"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -1744,
+        -224
+      ],
+      "id": "b9b86da4-a2ae-46cf-bbec-0ecf007dc3c1",
+      "name": "Telegram Trigger",
+      "webhookId": "63ed5362-79f8-48e7-a4c8-95046275d726",
+      "credentials": {
+        "telegramApi": {
+          "id": "5UJdHtkkcv5H74AC",
+          "name": "Telegram account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1JPBoCjVT_NbiivajZ_bnKGgZNIlirwSHeZjEvuvBjVw",
+          "mode": "list",
+          "cachedResultName": "Techzone ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JPBoCjVT_NbiivajZ_bnKGgZNIlirwSHeZjEvuvBjVw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Sheet', `This tool provides READ-ONLY access to all TechZone Google Sheets. Use it to retrieve, search, inspect, and verify store information before answering customer questions or performing any authorized operation.\n\nYou have access to the following sheets:\n\n1. **Policies**\n   - Contains TechZone store policies, rules, conditions, warranty policies, return policies, refund policies, delivery policies, and other business procedures.\n   - Use this sheet whenever a customer asks about store rules, returns, exchanges, refunds, warranty conditions, or delivery terms.\n\n2. **Tickets**\n   - Contains customer support tickets, reported issues, complaints, priorities, statuses, and ticket-related information.\n   - Use this sheet to find existing support tickets, check ticket status, review reported problems, and retrieve support history.\n\n3. **order items**\n   - Contains individual products associated with customer orders, including Order_ID, Product_ID, Product_Name, Quantity, and Product_Price.\n   - Use this sheet to identify which products belong to an order, check ordered quantities, and retrieve order item details.\n   - Always use Order_ID to connect order items to the correct order.\n\n4. **store settings**\n   - Contains store configuration, business information, operational settings, and other general store information.\n   - Use this sheet for questions about store configuration, business details, and operational settings.\n   - Do not assume a setting exists unless you retrieve it.\n\n5. **Products**\n   - Contains the product catalog, including Product_ID, Product_Name, Category, Brand, Price, Stock, Description, Status, and Warranty.\n   - Use this sheet for product searches, specifications, prices, availability, stock checks, categories, and product comparisons.\n   - Always verify current product information before answering.\n   - Never invent product specifications, prices, or stock availability.\n\n6. **FAQS**\n   - Contains frequently asked questions and their approved answers.\n   - Use this sheet to answer common customer questions.\n   - Prefer the official FAQ answer when it directly matches the customer's question.\n   - If the answer is incomplete, consult the relevant Policies or store settings sheet.\n\n7. **Cart**\n   - Contains shopping cart records and selected products associated with customers.\n   - Use this sheet to inspect existing carts, retrieve cart contents, and verify selected products and quantities.\n   - Use Customer_ID or the available cart identifier to identify the correct cart.\n   - Never confuse different customers' carts.\n\n8. **orders**\n   - Contains customer orders and their main details, including Order_ID, Customer_ID, Delivery_Fee, Total_Price, Address, Phone, Order_Status, Governorate, and creation information.\n   - Use this sheet to search for orders, check order status, retrieve order totals, and review order information.\n   - Always identify an order using its existing Order_ID.\n   - Never modify or regenerate an existing Order_ID or Customer_ID.\n\n9. **Logs**\n   - Contains system activity records, operation history, events, and execution logs.\n   - Use this sheet to investigate previous operations, troubleshoot issues, and review recorded activities.\n   - Logs are historical records. Do not treat them as the current source of truth when the relevant live sheet is available.\n\n10. **client data**\n    - Contains customer records and customer-related information.\n    - Use this sheet to retrieve customer profiles and verify customer information.\n    - Identify customers using their existing Customer_ID.\n    - Treat names, phone numbers, addresses, and all personal customer information as protected data.\n    - Never change customer information without explicit authorization.\n\n### SHEET SELECTION RULES\n\nChoose the appropriate sheet based on the customer's request:\n\n- Product price, specifications, or availability → Products\n- Store rules, warranty, returns, or refunds → Policies\n- Common questions → FAQS\n- Order status or order details → orders\n- Products inside an order → order items\n- Customer information → client data\n- Existing support requests → Tickets\n- Shopping cart contents → Cart\n- Store configuration → store settings\n- Previous system activity or troubleshooting → Logs\n\n### CROSS-SHEET LOOKUPS\n\nWhen a request requires information from multiple sheets, retrieve the relevant records from each sheet and connect them using their existing identifiers.\n\nExamples:\n\n- To display an order with its products:\n  1. Search orders using Order_ID.\n  2. Search order items using the same Order_ID.\n  3. Combine the verified information.\n\n- To verify an order's customer:\n  1. Search orders using Order_ID.\n  2. Retrieve the existing Customer_ID.\n  3. Search client data using that exact Customer_ID.\n\n- To answer a warranty question about a product:\n  1. Search Products for the product's warranty information.\n  2. Search Policies for the applicable warranty conditions.\n\n### DATA INTEGRITY RULES\n\n- This tool is READ-ONLY.\n- Never attempt to modify records through this tool.\n- Never assume a record exists without retrieving it.\n- Never invent missing information.\n- Never mix records belonging to different customers.\n- Never change, regenerate, or replace Customer_ID, Order_ID, Ticket_ID, or Product_ID.\n- If information is missing or conflicting, report the issue instead of guessing.\n- Use the most relevant sheet as the primary source of information.\n- Verify information from additional sheets when necessary.\n\nYour goal is to retrieve accurate information from the correct TechZone sheet and provide the AI Manager with reliable data for customer support and store management.`, 'string') }}",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        880,
+        -32
+      ],
+      "id": "c5ac6282-1067-4a4a-aaa0-385132fc585d",
+      "name": "Techzone sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "oCACNuhkd1iYlKl9",
+          "name": "Google Sheets account 5"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1JPBoCjVT_NbiivajZ_bnKGgZNIlirwSHeZjEvuvBjVw",
+          "mode": "list",
+          "cachedResultName": "Techzone ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JPBoCjVT_NbiivajZ_bnKGgZNIlirwSHeZjEvuvBjVw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Sheet', `This tool provides WRITE access to TechZone Google Sheets. It supports two operations: APPEND and UPDATE.\n\nUse this tool only when the user explicitly requests creating a new record or modifying an existing record, or when a clearly authorized business operation requires it.\n\nYou must ALWAYS use TechZone_Read before using this tool to verify existing records and retrieve the latest data.\n\n# AVAILABLE SHEETS\n\nYou can write to the following sheets:\n\n1. **Policies** — Store policies and business rules.\n2. **Tickets** — Customer support tickets and issue records.\n3. **order items** — Products and quantities associated with orders.\n4. **store settings** — Store configuration and operational settings.\n5. **Products** — Product information, prices, stock, and specifications.\n6. **FAQS** — Frequently asked questions and approved answers.\n7. **Cart** — Customer shopping cart records.\n8. **orders** — Customer order records.\n9. **Logs** — System activity and operation history.\n10. **client data** — Customer profiles and customer information.\n\n# 1. APPEND OPERATION — CREATE NEW RECORDS\n\nUse APPEND only when a genuinely new record needs to be created.\n\nBefore appending:\n\n1. Identify the correct destination sheet.\n2. Read the relevant sheet using TechZone_Read.\n3. Check whether the record already exists.\n4. Verify all required information.\n5. Check existing identifiers and relationships.\n6. Confirm that the new record will not create duplicates.\n\n### APPEND RULES\n\n- Never append an existing record again.\n- Never create duplicate orders, customers, tickets, products, or cart records.\n- Never invent missing customer information.\n- Never invent an existing Customer_ID, Order_ID, Ticket_ID, or Product_ID.\n- Never assign an existing customer's ID to another customer.\n- If creating a new identifier is necessary, use only the established and authorized ID-generation procedure.\n- Never create incomplete records when required fields are missing.\n- Never append data to the wrong sheet.\n- Preserve the exact column names and expected data types.\n\n### IMPORTANT\n\nIf the request is unclear or required information is missing, do not append. Ask the user for clarification.\n\n# 2. UPDATE OPERATION — MODIFY EXISTING RECORDS\n\nUse UPDATE only when modifying an existing record is explicitly authorized.\n\nBefore updating:\n\n1. Use TechZone_Read to retrieve the existing record.\n2. Identify the correct sheet.\n3. Find the target record using its existing unique identifier.\n4. Confirm that exactly one record matches.\n5. Review the current values.\n6. Identify only the fields that need to change.\n7. Preserve all unrelated fields.\n8. Execute the update.\n9. Read the record again to verify the result.\n\n### IMMUTABLE ID RULES\n\nThe following fields must NEVER be modified:\n\n- Customer_ID\n- Order_ID\n- Ticket_ID\n- Product_ID\n\nThese identifiers are permanent.\n\nNever:\n- Generate a replacement ID for an existing record.\n- Change an ID to fix a duplicate.\n- Replace one customer's ID with another customer's ID.\n- Modify an ID during an ordinary update.\n- Include protected ID fields in the update payload as changed values.\n\nAlways use the original ID as the matching key when updating an existing record.\n\n### CUSTOMER DATA PROTECTION\n\nCustomer information is protected.\n\nNever modify the following without explicit authorization identifying the customer and the exact requested change:\n\n- Customer name\n- Phone number\n- Address\n- Contact information\n- Other personal customer details\n\nReading customer information is allowed when necessary for an authorized operation.\n\nDo not interpret general requests such as \"fix customer data\" as permission to modify personal information.\n\n### PARTIAL UPDATE RULE\n\nUpdate only the requested fields.\n\nNever:\n- Overwrite unrelated fields.\n- Replace existing values with empty strings.\n- Send null or undefined values unintentionally.\n- Replace an entire row with incomplete data.\n- Change fields that the user did not request.\n\nIf the update operation requires a complete row, retrieve the complete existing record first and preserve every unchanged value exactly.\n\n# 3. SHEET-SPECIFIC RULES\n\n## Policies\nAppend or update policy records only when explicitly authorized. Never change existing policies based on assumptions.\n\n## Tickets\n- Never modify Ticket_ID.\n- Never modify Customer_ID or Order_ID.\n- Update ticket Status or Priority only when explicitly authorized.\n- Preserve the original Issue and creation information unless a specific change is authorized.\n\n## order items\n- Never modify Order_ID or Product_ID.\n- Avoid duplicate order items.\n- Update Quantity or other fields only when explicitly authorized.\n- Verify that the referenced order and product exist.\n\n## store settings\nModify only the specific settings requested. Never overwrite unrelated configuration values.\n\n## Products\n- Never modify Product_ID.\n- Never invent product information.\n- Update Price, Stock, Description, Status, Warranty, or other fields only when authorized.\n- Preserve all unrelated product information.\n\n## FAQS\nAppend new FAQs or update existing answers only when authorized. Preserve unrelated questions and answers.\n\n## Cart\n- Verify the correct customer and cart.\n- Never mix different customers' cart items.\n- Preserve existing product and customer identifiers.\n- Avoid duplicate cart entries.\n\n## orders\n- Never modify Order_ID or Customer_ID.\n- Never change customer Phone or Address without explicit authorization.\n- Never change Order_Status without authorization.\n- Preserve all unrelated order information.\n\n## Logs\nAppend new operation logs when required by the workflow.\nNever rewrite or overwrite historical logs.\n\n## client data\n- Never modify Customer_ID.\n- Never modify customer personal information without explicit authorization.\n- Preserve all unrelated customer fields.\n\n# 4. DUPLICATE AND CONFLICT PROTECTION\n\nIf multiple records match the target:\n\n- Do not update any of them.\n- Do not guess which record is correct.\n- Ask for clarification.\n\nIf the write operation times out or its result is uncertain:\n\n- Do not immediately retry.\n- Use TechZone_Read to check whether the operation succeeded.\n- Retry only if you verify that the intended change was not applied.\n\nNever automatically delete, merge, or replace duplicate records.\n\n# 5. OPERATION VERIFICATION\n\nAfter every successful write:\n\n1. Use TechZone_Read to retrieve the affected record.\n2. Confirm the requested changes.\n3. Confirm all original IDs are unchanged.\n4. Confirm unrelated fields were preserved.\n5. Report the actual result.\n\nNever claim success without confirmation.\n\nIf an operation partially succeeds, report exactly which records were modified and which were not.\n\n# 6. TOOL USAGE DECISION\n\nUse APPEND when:\n- A genuinely new record must be created.\n- The target record does not already exist.\n- All required information is verified.\n\nUse UPDATE when:\n- The target record already exists.\n- The target has been uniquely identified.\n- The requested field changes are explicitly authorized.\n\nDo not use this tool when:\n- The request is ambiguous.\n- The target record cannot be identified.\n- Required information is missing.\n- The operation would modify a protected identifier.\n- The operation would modify customer information without explicit authorization.\n\n# FINAL SAFETY PRINCIPLE\n\nREAD FIRST.\nVERIFY THE RECORD.\nAPPEND ONLY NEW RECORDS.\nUPDATE ONLY AUTHORIZED FIELDS.\nNEVER CHANGE EXISTING IDs.\nNEVER DAMAGE CUSTOMER DATA.\nVERIFY EVERY WRITE.`, 'string') }}"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1008,
+        -32
+      ],
+      "id": "2b7ee0c7-8e08-4d45-9b98-9afe76ea7ffd",
+      "name": "Techzone sheets2",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "oCACNuhkd1iYlKl9",
+          "name": "Google Sheets account 5"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "493fce7d-7745-4adf-bad6-701fd4f80fa7",
+              "leftValue": "={{ $json.message?.from?.id || $json.callback_query?.from?.id }}",
+              "rightValue": "=8720736973",
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -1552,
+        -224
+      ],
+      "id": "3111cd90-3f50-4481-b90a-1dbc0841dc2d",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "operation": "push",
+        "list": "={{ 'buf:' + $('Telegram Trigger').first().json.message.chat.id }}",
+        "messageData": "={{ JSON.stringify({ id: $('Telegram Trigger').first().json.message.message_id, text: $('Telegram Trigger').first().json.message.text || $('Telegram Trigger').first().json.message.caption || '' }) }}",
+        "tail": true
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        -1136,
+        -256
+      ],
+      "name": "Buffer push",
+      "id": "bf41b4be-bc20-4c51-bc39-cb0de50740c8",
+      "credentials": {
+        "redis": {
+          "id": "tri5eSMX1Hbo7Syc",
+          "name": "Redis account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "set",
+        "key": "={{ 'last:' + $('Telegram Trigger').first().json.message.chat.id }}",
+        "value": "={{ String($('Telegram Trigger').first().json.message.message_id) }}"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        -912,
+        -256
+      ],
+      "name": "Buffer set last",
+      "id": "a6f371da-08a0-4131-9cb7-08f9fe8c631e",
+      "credentials": {
+        "redis": {
+          "id": "tri5eSMX1Hbo7Syc",
+          "name": "Redis account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 8
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -688,
+        -256
+      ],
+      "name": "Wait 8s",
+      "id": "391e56da-c801-49d6-8d59-e3d7bf13bdeb",
+      "webhookId": "07a7d497-b071-40c9-8624-d8a8c1d59761"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "last",
+        "key": "={{ 'last:' + $('Telegram Trigger').first().json.message.chat.id }}",
+        "keyType": "string",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        -464,
+        -256
+      ],
+      "name": "Buffer get last",
+      "id": "04a8b2da-3566-4eaf-bf46-0806b400d5f1",
+      "credentials": {
+        "redis": {
+          "id": "tri5eSMX1Hbo7Syc",
+          "name": "Redis account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "5c1f0a52-7e1b-4d0e-9a55-1d1f2b7c0a01",
+              "leftValue": "={{ String($json.last) }}",
+              "rightValue": "={{ String($('Telegram Trigger').first().json.message.message_id) }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -240,
+        -256
+      ],
+      "name": "Is last message?",
+      "id": "02dab68a-6319-4ac2-83a1-799b7298e961"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "buffer",
+        "key": "={{ 'buf:' + $('Telegram Trigger').first().json.message.chat.id }}",
+        "keyType": "list",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -272
+      ],
+      "name": "Buffer get all",
+      "id": "6d01f89a-666e-4dea-ae4f-bd9e478f5c13",
+      "credentials": {
+        "redis": {
+          "id": "tri5eSMX1Hbo7Syc",
+          "name": "Redis account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "key": "={{ 'buf:' + $('Telegram Trigger').first().json.message.chat.id }}"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        208,
+        -272
+      ],
+      "name": "Buffer delete",
+      "id": "d0c0fdbd-df44-4bc3-a7cc-f5f70d9c302f",
+      "credentials": {
+        "redis": {
+          "id": "tri5eSMX1Hbo7Syc",
+          "name": "Redis account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $('Buffer get all').first().json.buffer;\nconst list = Array.isArray(raw) ? raw : [raw];\nconst msgs = list\n  .map(x => { try { return typeof x === 'string' ? JSON.parse(x) : x; } catch (e) { return { id: 0, text: String(x) }; } })\n  .filter(m => m && m.text)\n  .sort((a, b) => Number(a.id) - Number(b.id));\nconst text = msgs.map(m => m.text).join('\\n');\nreturn [{ json: { text, count: msgs.length, chat_id: $('Telegram Trigger').first().json.message.chat.id } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        432,
+        -272
+      ],
+      "name": "Combine messages",
+      "id": "3ecefa58-8efa-4632-b97a-4c496e88542f"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -1376,
+        -32
+      ],
+      "id": "4f4c7810-d7df-4a0d-b210-c7bfd60c934e",
+      "name": "No Operation, do nothing1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "cb-check-1",
+              "leftValue": "={{ $json.callback_query?.data }}",
+              "operator": {
+                "operation": "exists",
+                "singleValue": true,
+                "type": "string"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "813870f0-8ea4-4fc9-804c-a7af15dacc16",
+      "name": "Is Callback Query?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -1328,
+        -272
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "5mnq7spcBFejJplZ"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "bab6c4f5-fcfd-4142-9a98-5b15620526ba",
+      "name": "Execute Orders Approval",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        -1056,
+        -400
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Simple Memory2": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think2": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator2": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent2": {
+      "main": [
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Techzone sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Techzone sheets2": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Is Callback Query?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buffer push": {
+      "main": [
+        [
+          {
+            "node": "Buffer set last",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buffer set last": {
+      "main": [
+        [
+          {
+            "node": "Wait 8s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 8s": {
+      "main": [
+        [
+          {
+            "node": "Buffer get last",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buffer get last": {
+      "main": [
+        [
+          {
+            "node": "Is last message?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is last message?": {
+      "main": [
+        [
+          {
+            "node": "Buffer get all",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buffer get all": {
+      "main": [
+        [
+          {
+            "node": "Buffer delete",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buffer delete": {
+      "main": [
+        [
+          {
+            "node": "Combine messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine messages": {
+      "main": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Callback Query?": {
+      "main": [
+        [
+          {
+            "node": "Execute Orders Approval",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Buffer push",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true,
+    "timeSavedMode": "fixed",
+    "timezone": "Africa/Cairo",
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "oyqp2bOvNZfxlq1K"
+  },
+  "versionId": "6bccccd4-31c3-4ee3-af12-101f1e524521",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp",
+    "instanceId": "a6a7baecb0884dccc9d9b253bf7021b4145d64677415729e4729404c46088b11"
+  },
+  "nodeGroups": [],
+  "id": "7wgc8FKGVIbonCUv",
+  "tags": []
+}

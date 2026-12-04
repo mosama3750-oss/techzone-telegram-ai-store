@@ -1,0 +1,68 @@
+{
+  "name": "Error workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "bd3d0474-7249-4dd3-87f4-d60c5dfc180a",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "sendTo": "mogoku375@gmail.com",
+        "subject": "there is a problem with your workflow",
+        "emailType": "text",
+        "message": "={{ $json.workflow.name }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        288,
+        0
+      ],
+      "id": "c497f32d-af92-4888-9c26-df5fd140f4f9",
+      "name": "Send a message",
+      "webhookId": "5f5eaca6-f972-49d8-b82d-2e42acd30cdf",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "qPPo8ZvULk0RzHrV",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "1ebe6728-3a8f-4c95-85f1-d1740cfa6f1d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a6a7baecb0884dccc9d9b253bf7021b4145d64677415729e4729404c46088b11"
+  },
+  "nodeGroups": [],
+  "id": "oyqp2bOvNZfxlq1K",
+  "tags": []
+}
